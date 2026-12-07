@@ -443,9 +443,23 @@ a:hover,
 }
 
 @media (max-width: 767.98px) {
+    /* Mobile hero: keep the boy fully visible and sharp; dark shade only behind the text at the bottom */
     .hero-header {
-        background: linear-gradient(180deg, rgba(18, 35, 61, .75) 0%, rgba(30, 90, 168, .55) 100%),
-                    url(../img/homehome.png) center / cover no-repeat;
+        background: linear-gradient(0deg, rgba(18, 35, 61, .92) 0%, rgba(18, 35, 61, .70) 30%, rgba(18, 35, 61, 0) 58%),
+                    url(../img/homehome.png) 96% top / cover no-repeat;
+        min-height: 560px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    .hero-header > .container {
+        padding-top: 0 !important;
+        padding-bottom: .5rem !important;
+    }
+
+    .hero-header h1 {
+        text-shadow: 0 2px 12px rgba(0, 0, 0, .35);
     }
 }
 
