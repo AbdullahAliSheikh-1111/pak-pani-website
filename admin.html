@@ -175,6 +175,10 @@
                         <button class="nav-link" data-bs-toggle="tab" data-bs-target="#donationsTab" type="button" role="tab">
                             <i class="fa fa-pound-sign me-1"></i>Donations</button>
                     </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#giftAidTab" type="button" role="tab">
+                            <i class="fa fa-file-signature me-1"></i>Gift Aid</button>
+                    </li>
                 </ul>
 
                 <div class="tab-content">
@@ -195,6 +199,15 @@
                             </div>
                         </div>
                         <div id="messageList"></div>
+                    </div>
+
+                    <!-- Gift Aid -->
+                    <div class="tab-pane fade" id="giftAidTab" role="tabpanel">
+                        <div class="d-flex justify-content-end p-3">
+                            <button type="button" class="btn btn-light btn-sm" data-action="export-giftaid">
+                                <i class="fa fa-download me-1"></i>CSV</button>
+                        </div>
+                        <div id="giftAidList"></div>
                     </div>
 
                     <!-- Donations -->

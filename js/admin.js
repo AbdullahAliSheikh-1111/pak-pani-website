@@ -14,6 +14,7 @@
     var state = {
         messages: [],
         donations: [],
+        giftAid: [],
         filter: 'all',
         search: '',
         openId: null
@@ -126,6 +127,8 @@
         client.auth.signOut().finally(function () {
             state.messages = [];
             state.donations = [];
+            state.giftAid = [];
+            $('giftAidList').innerHTML = '';
             showView('loginView');
         });
     }
@@ -156,6 +159,7 @@
     /* ---------- Data ---------- */
 
     function loadAll() {
+        loadGiftAid();
         $('messageList').innerHTML = '<div class="empty-state"><div class="spinner-border text-primary"></div></div>';
         $('donationList').innerHTML = '<div class="empty-state"><div class="spinner-border text-primary"></div></div>';
 
@@ -173,6 +177,33 @@
                 'Could not load data. Please press Refresh.</div>';
             $('messageList').innerHTML = html;
             $('donationList').innerHTML = html;
+        });
+    }
+
+    // Loaded on its own, so a problem here never hides messages or donations.
+    function loadGiftAid() {
+        var box = $('giftAidList');
+        box.textContent = 'Loading...';
+        client.from('gift_aid').select('*').order('created_at', { ascending: false }).limit(1000).then(function (result) {
+            if (result.error) { throw result.error; }
+            state.giftAid = result.data || [];
+            box.innerHTML = '';
+            if (!state.giftAid.length) {
+                box.appendChild(el('div', { class: 'empty-state' }, ['No Gift Aid declarations yet.']));
+                return;
+            }
+            var head = ['Submitted', 'Full name', 'Home address', 'Postcode', 'Declaration date'];
+            box.appendChild(el('div', { class: 'table-responsive' }, [
+                el('table', { class: 'table align-middle mb-0' }, [
+                    el('thead', {}, [el('tr', {}, head.map(function (h) { return el('th', { class: 'px-3', text: h }); }))]),
+                    el('tbody', {}, state.giftAid.map(function (g) {
+                        return el('tr', {}, [formatDate(g.created_at), g.full_name, g.home_address, g.postcode, g.declaration_date]
+                            .map(function (v) { return el('td', { class: 'px-3', text: v }); }));
+                    }))
+                ])
+            ]));
+        }).catch(function () {
+            box.innerHTML = '<div class="empty-state">Could not load Gift Aid declarations. Please press Refresh.</div>';
         });
     }
 
@@ -378,6 +409,13 @@
                     ['Date', 'Name', 'Email', 'Subject', 'Message', 'Status'],
                     visibleMessages().map(function (m) {
                         return [formatDate(m.created_at), m.name, m.email, m.subject, m.message, m.status];
+                    }));
+                break;
+            case 'export-giftaid':
+                downloadCsv('pakpani-giftaid-' + today() + '.csv',
+                    ['Submitted', 'Full name', 'Home address', 'Postcode', 'Declaration date', 'Agreed', 'Declaration'],
+                    state.giftAid.map(function (g) {
+                        return [formatDate(g.created_at), g.full_name, g.home_address, g.postcode, g.declaration_date, 'Yes', g.declaration];
                     }));
                 break;
             case 'export-donations':
